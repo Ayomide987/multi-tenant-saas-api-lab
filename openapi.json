@@ -1,0 +1,879 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Multi-Tenant SaaS API Lab",
+    "version": "1.0.0",
+    "description": "Lab project by Ayomide Titus Alonge. Synthetic data. Cross-tenant access returns 404. Auth: Bearer session token or X-API-Key (hashed at rest, scoped)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4182"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    },
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "summary": "Register a user",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Log in, returns session token",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs": {
+      "get": {
+        "summary": "List my organisations (API key: its tenant only)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create organisation (creator becomes owner)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/invites/accept": {
+      "post": {
+        "summary": "Accept an invite token (email must match)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}": {
+      "get": {
+        "summary": "Get tenant (viewer+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update tenant / change plan (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/billing": {
+      "post": {
+        "summary": "Simulated billing webhook: set billingState (owner only)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/members": {
+      "get": {
+        "summary": "List members (viewer+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/members/{userId}": {
+      "patch": {
+        "summary": "Change member role (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove member (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/invites": {
+      "get": {
+        "summary": "List invites (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create expiring invite (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/invites/{inviteId}": {
+      "delete": {
+        "summary": "Revoke invite (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inviteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/api-keys": {
+      "get": {
+        "summary": "List API keys, metadata only (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create scoped API key, secret shown once (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/api-keys/{keyId}/rotate": {
+      "post": {
+        "summary": "Rotate key: old revoked immediately (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/api-keys/{keyId}": {
+      "delete": {
+        "summary": "Revoke API key (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/projects": {
+      "get": {
+        "summary": "List tenant projects (viewer+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create project (member+, plan quota)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/projects/{projectId}": {
+      "get": {
+        "summary": "Get project (viewer+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update project (member+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete project (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    },
+    "/orgs/{orgId}/audit-log": {
+      "get": {
+        "summary": "Tenant audit log (admin+)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden (role/scope)"
+          },
+          "404": {
+            "description": "Not found \u2014 also returned for every cross-tenant access"
+          },
+          "402": {
+            "description": "Billing past due: tenant read-only"
+          },
+          "429": {
+            "description": "Plan quota exceeded"
+          }
+        }
+      }
+    }
+  }
+}

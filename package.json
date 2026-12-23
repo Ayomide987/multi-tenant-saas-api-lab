@@ -1,0 +1,1 @@
+{"author":"Ayomide Titus Alonge","description":"Lab project: multi-tenant SaaS API — organisations, roles, hashed API keys, quotas, billing gate, invites, audit log. Zero dependencies.","engines":{"node":">=18"},"name":"multi-tenant-saas-api-lab","private":true,"scripts":{"start":"node src/server.js","test":"node test/run-tests.js"},"version":"1.0.0"}

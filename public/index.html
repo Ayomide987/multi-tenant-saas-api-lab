@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-Tenant SaaS API Lab — Ayomide Titus Alonge</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}main{max-width:880px;margin:auto;padding:32px 20px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px;margin:16px 0}code{background:#0b1220;padding:2px 6px;border-radius:6px}
+.badge{display:inline-block;background:#d97706;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+input,button,select{padding:9px 12px;border-radius:8px;border:1px solid #475569;background:#0b1220;color:#e2e8f0;margin:4px 4px 4px 0}
+button{background:#2563eb;border-color:#2563eb;cursor:pointer;font-weight:600}pre{white-space:pre-wrap;background:#0b1220;padding:14px;border-radius:10px;overflow:auto}
+a{color:#93c5fd}</style></head><body><main>
+<span class="badge">LAB · SYNTHETIC DATA</span>
+<h1>Multi-Tenant SaaS API Lab</h1>
+<p>Organisations, role-based memberships, strict tenant isolation (cross-tenant = 404), hashed API keys with scopes and rotation, per-plan quotas, a past-due read-only billing gate, expiring invites and a per-tenant audit log. By <strong>Ayomide Titus Alonge</strong>, Ibadan, Nigeria. API contract: <a href="/openapi.json">/openapi.json</a></p>
+<div class="card"><h2>Try it</h2>
+<p>Demo (synthetic): <code>owner@demo.example</code> / <code>DemoPass123!</code></p>
+<input id="email" value="owner@demo.example" size="26"><input id="password" type="password" value="DemoPass123!">
+<button onclick="login()">Log in</button><button onclick="orgs()">My organisations</button>
+<pre id="out">Not logged in.</pre></div>
+<div class="card"><h2>Isolation rule</h2>
+<p>Every tenant route resolves membership before touching a resource. Non-members — and API keys belonging to another tenant — receive <code>404</code>, identical to “does not exist”, so neither tenant existence nor resource existence leaks across tenants. The test suite exercises every cross-tenant path.</p></div>
+<script>
+let token='';
+async function call(method,path,body){const r=await fetch(path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});return {status:r.status,data:await r.json()};}
+async function login(){const r=await call('POST','/auth/login',{email:email.value,password:password.value});token=r.data.token||'';out.textContent=JSON.stringify(r,null,2);}
+async function orgs(){out.textContent=JSON.stringify(await call('GET','/orgs'),null,2);}
+</script></main></body></html>
